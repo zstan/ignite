@@ -49,11 +49,13 @@ import org.apache.ignite.internal.processors.query.QueryUtils;
 import org.apache.ignite.internal.processors.query.calcite.DistributedCalciteConfiguration;
 import org.apache.ignite.internal.processors.query.calcite.prepare.SelectForUpdatePlan.LockTarget;
 import org.apache.ignite.internal.processors.query.calcite.prepare.ddl.DdlSqlToCommandConverter;
+import org.apache.ignite.internal.processors.query.calcite.rel.IgniteKeyValueModify;
 import org.apache.ignite.internal.processors.query.calcite.rel.IgniteRel;
 import org.apache.ignite.internal.processors.query.calcite.schema.IgniteCacheTable;
 import org.apache.ignite.internal.processors.query.calcite.sql.IgniteSqlSelectForUpdate;
 import org.apache.ignite.internal.processors.query.calcite.type.IgniteTypeFactory;
 import org.apache.ignite.internal.processors.query.calcite.util.AbstractService;
+import org.apache.ignite.internal.processors.query.calcite.util.Commons;
 import org.apache.ignite.internal.processors.query.calcite.util.TypeUtils;
 import org.apache.ignite.internal.util.typedef.F;
 import org.apache.ignite.internal.util.typedef.T2;
@@ -537,6 +539,14 @@ public class PrepareServiceImpl extends AbstractService implements PrepareServic
 
         // Extract parameters meta.
         FieldsMetadata params = DynamicParamTypeExtractor.go(igniteRel);
+
+        if (igniteRel instanceof IgniteKeyValueModify) {
+            // Detach the node from the planning cluster before storing it in the plan cache.
+            IgniteKeyValueModify modifyNode = (IgniteKeyValueModify)Cloner.clone(igniteRel, Commons.emptyCluster());
+
+            return new KeyValueModifyPlan(ctx.query(), plan, modifyNode, queryFieldsMetadata(ctx, igniteRel.getRowType(),
+                null, null), params);
+        }
 
         // Split query plan to query fragments.
         List<Fragment> fragments = new Splitter().go(igniteRel);

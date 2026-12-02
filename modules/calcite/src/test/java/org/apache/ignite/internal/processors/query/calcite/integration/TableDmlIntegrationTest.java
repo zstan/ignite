@@ -42,6 +42,7 @@ import org.apache.ignite.internal.processors.query.calcite.QueryChecker;
 import org.apache.ignite.internal.util.typedef.F;
 import org.apache.ignite.internal.util.typedef.internal.S;
 import org.apache.ignite.testframework.GridTestUtils;
+import org.hamcrest.CoreMatchers;
 import org.junit.jupiter.api.Test;
 
 /** */
@@ -581,6 +582,74 @@ public class TableDmlIntegrationTest extends AbstractBasicIntegrationTransaction
 
         assertThrows("INSERT INTO test VALUES (1, 2)", IgniteSQLException.class,
                 "Failed to INSERT some keys because they are already in cache");
+    }
+
+    /**
+     * Test checks that a single row INSERT is executed as a simple key-value operation.
+     */
+    @Test
+    public void testInsertAsKeyValueOperation() {
+        sql("CREATE TABLE test (id int primary key, val varchar, val2 int default 5) WITH " + atomicity());
+
+        String kvPlan = "IgniteKeyValueModify(table=[[PUBLIC, TEST]], operation=[PUT]";
+
+        assertQuery("INSERT INTO test VALUES (1, 'a', 1)")
+            .matches(QueryChecker.containsSubPlan(kvPlan))
+            .returns(1L)
+            .check();
+
+        assertQuery("INSERT INTO test (id, val) VALUES (?, ?)")
+            .withParams(2, "b")
+            .matches(QueryChecker.containsSubPlan(kvPlan))
+            .returns(1L)
+            .check();
+
+        assertQuery("INSERT INTO test (val2, val, id) VALUES (? + 1, UPPER(?), 3)")
+            .withParams(2, "c")
+            .matches(QueryChecker.containsSubPlan(kvPlan))
+            .returns(1L)
+            .check();
+
+        // The same statement with other parameters (cached plan).
+        assertQuery("INSERT INTO test (val2, val, id) VALUES (? + 1, UPPER(?), 4)")
+            .withParams(3, "d")
+            .matches(QueryChecker.containsSubPlan(kvPlan))
+            .returns(1L)
+            .check();
+
+        // Multi-row and query-based inserts are executed by the regular flow.
+        assertQuery("INSERT INTO test VALUES (5, 'e', 5), (6, 'f', 6)")
+            .matches(CoreMatchers.not(QueryChecker.containsSubPlan("IgniteKeyValueModify")))
+            .returns(2L)
+            .check();
+
+        assertQuery("INSERT INTO test SELECT id + 10, val, val2 FROM test WHERE id = 1")
+            .matches(CoreMatchers.not(QueryChecker.containsSubPlan("IgniteKeyValueModify")))
+            .returns(1L)
+            .check();
+
+        assertQuery("SELECT id, val, val2 FROM test ORDER BY id")
+            .ordered()
+            .returns(1, "a", 1)
+            .returns(2, "b", 5)
+            .returns(3, "C", 3)
+            .returns(4, "D", 4)
+            .returns(5, "e", 5)
+            .returns(6, "f", 6)
+            .returns(11, "a", 1)
+            .check();
+
+        assertThrows("INSERT INTO test VALUES (1, 'x', 1)", IgniteSQLException.class,
+            "Failed to INSERT some keys because they are already in cache");
+
+        assertThrows("INSERT INTO test (id, val) VALUES (?, ?)", IgniteSQLException.class,
+            "Failed to INSERT some keys because they are already in cache", 2, "x");
+
+        assertQuery("SELECT val FROM test WHERE id IN (1, 2) ORDER BY id")
+            .ordered()
+            .returns("a")
+            .returns("b")
+            .check();
     }
 
     /** */

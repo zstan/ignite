@@ -24,6 +24,7 @@ import org.apache.ignite.IgniteException;
 import org.apache.ignite.internal.processors.query.QueryUtils;
 import org.apache.ignite.internal.processors.query.calcite.rel.IgniteExchange;
 import org.apache.ignite.internal.processors.query.calcite.rel.IgniteIndexScan;
+import org.apache.ignite.internal.processors.query.calcite.rel.IgniteKeyValueModify;
 import org.apache.ignite.internal.processors.query.calcite.rel.IgniteTableModify;
 import org.apache.ignite.internal.processors.query.calcite.rel.IgniteTableScan;
 import org.apache.ignite.internal.processors.query.calcite.rel.IgniteTableSpool;
@@ -250,8 +251,17 @@ public class TableDmlPlannerTest extends AbstractPlannerTest {
 
         // Check INSERT statements.
 
-        // partitioned <- values (broadcast).
+        // partitioned <- values (broadcast), single row insert is converted to a simple key-value operation.
         assertPlan("INSERT INTO test_part VALUES (?, ?, ?)", schema,
+            isInstanceOf(IgniteKeyValueModify.class).and(hasDistribution(IgniteDistributions.single())));
+
+        // partitioned <- values (broadcast), key-value operation is disabled.
+        assertPlan("INSERT INTO test_part VALUES (?, ?, ?)", schema,
+            isInstanceOf(IgniteTableModify.class).and(hasDistribution(IgniteDistributions.single())),
+            "TableModifyToKeyValuePutRule:VALUES", "TableModifyToKeyValuePutRule:PROJECT");
+
+        // partitioned <- values (broadcast), multi-row insert.
+        assertPlan("INSERT INTO test_part VALUES (?, ?, ?), (?, ?, ?)", schema,
             isInstanceOf(IgniteTableModify.class).and(hasDistribution(IgniteDistributions.single())));
 
         // partitioned <- partitioned (same).

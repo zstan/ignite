@@ -56,6 +56,7 @@ import org.apache.ignite.internal.processors.query.calcite.hint.HintUtils;
 import org.apache.ignite.internal.processors.query.calcite.rel.AbstractIndexScan;
 import org.apache.ignite.internal.processors.query.calcite.rel.IgniteConvention;
 import org.apache.ignite.internal.processors.query.calcite.rel.IgniteIndexScan;
+import org.apache.ignite.internal.processors.query.calcite.rel.IgniteKeyValueModify;
 import org.apache.ignite.internal.processors.query.calcite.rel.IgniteProject;
 import org.apache.ignite.internal.processors.query.calcite.rel.IgniteRel;
 import org.apache.ignite.internal.processors.query.calcite.rel.IgniteTableModify;
@@ -140,6 +141,16 @@ public class PlannerHelper {
                 : h.copy(Collections.emptyList())).collect(Collectors.toList());
 
             rel = planner.transform(PlannerPhase.HEP_PROJECT_PUSH_DOWN, rel.getTraitSet(), rel);
+
+            if (sqlNode.getKind() == SqlKind.INSERT) {
+                // Try to convert the tree to a simple key-value operation. The result of this phase must not be passed
+                // to the next stages: if the whole tree was collapsed to a single key-value node, return it right away,
+                // otherwise discard the result and proceed with the regular flow.
+                RelNode simpleOperation = planner.transform(PlannerPhase.HEP_TO_SIMPLE_KEY_VALUE_OPERATION, rel.getTraitSet(), rel);
+
+                if (simpleOperation instanceof IgniteKeyValueModify)
+                    return (IgniteRel)simpleOperation;
+            }
 
             rel = optimizeJoinsOrder(planner, rel, topHints);
 
