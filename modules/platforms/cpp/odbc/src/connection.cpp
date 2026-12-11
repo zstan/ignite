@@ -35,7 +35,6 @@
 #include "ignite/odbc/dsn_config.h"
 #include "ignite/odbc/config/configuration.h"
 #include "ignite/odbc/config/connection_string_parser.h"
-#include "ignite/odbc/system/system_dsn.h"
 
 // Uncomment for per-byte debug.
 //#define PER_BYTE_DEBUG
@@ -104,27 +103,16 @@ namespace ignite
             return res;
         }
 
-        void Connection::Establish(const std::string& connectStr, void* parentWindow)
+        void Connection::Establish(const std::string& connectStr)
         {
-            IGNITE_ODBC_API_CALL(InternalEstablish(connectStr, parentWindow));
+            IGNITE_ODBC_API_CALL(InternalEstablish(connectStr));
         }
 
-        SqlResult::Type Connection::InternalEstablish(const std::string& connectStr, void* parentWindow)
+        SqlResult::Type Connection::InternalEstablish(const std::string& connectStr)
         {
             config::Configuration config;
             config::ConnectionStringParser parser(config);
             parser.ParseConnectionString(connectStr, &GetDiagnosticRecords());
-
-            if (parentWindow)
-            {
-                LOG_MSG("Parent window is passed. Creating configuration window.");
-                if (!DisplayConnectionWindow(parentWindow, config))
-                {
-                    AddStatusRecord(odbc::SqlState::SHY008_OPERATION_CANCELED, "Connection canceled by user");
-
-                    return SqlResult::AI_ERROR;
-                }
-            }
 
             if (config.IsDsnSet())
             {

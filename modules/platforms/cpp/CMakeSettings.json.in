@@ -22,10 +22,6 @@
           "value": "${env.InstallDir}\\debug"
         },
         {
-          "name": "WITH_ODBC",
-          "value": "ON"
-        },
-        {
           "name": "WITH_THIN_CLIENT",
           "value": "ON"
         },
@@ -45,10 +41,6 @@
         {
           "name": "CMAKE_INSTALL_PREFIX",
           "value": "${env.InstallDir}\\release"
-        },
-        {
-          "name": "WITH_ODBC",
-          "value": "ON"
         },
         {
           "name": "WITH_THIN_CLIENT",

@@ -15,10 +15,6 @@
  * limitations under the License.
  */
 
-#ifdef _WIN32
-#   include <windows.h>
-#endif
-
 #include "ignite/odbc/system/odbc_constants.h"
 
 #include <vector>

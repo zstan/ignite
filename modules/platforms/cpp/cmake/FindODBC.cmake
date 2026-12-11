@@ -7,25 +7,6 @@ set(_odbc_lib_paths)
 set(_odbc_lib_names)
 set(_odbc_required_libs_names)
 
-### Try Windows Kits ##########################################################
-if(WIN32)
-    # List names of ODBC libraries on Windows
-    if(NOT MINGW)
-        set(ODBC_LIBRARY odbc32.lib)
-    else()
-        set(ODBC_LIBRARY libodbc32.a)
-    endif()
-    
-    set(_odbc_lib_names odbc32;)
-
-    # List additional libraries required to use ODBC library
-    if(MSVC OR CMAKE_CXX_COMPILER_ID MATCHES "Intel")
-        set(_odbc_required_libs_names odbccp32;ws2_32)
-    elseif(MINGW)
-        set(_odbc_required_libs_names odbccp32)
-    endif()
-endif()
-
 ### Try unixODBC or iODBC config program ######################################
 if (UNIX)
     find_program(ODBC_CONFIG
@@ -83,10 +64,6 @@ find_path(ODBC_INCLUDE_DIR
         NAMES sql.h
         PATHS ${_odbc_include_paths})
 
-if(NOT ODBC_INCLUDE_DIR AND WIN32)
-    set(ODBC_INCLUDE_DIR "")
-endif()
-
 ### Find libraries ############################################################
 if(NOT ODBC_LIBRARY)
     find_library(ODBC_LIBRARY
@@ -113,10 +90,7 @@ unset(_odbc_lib_names)
 unset(_odbc_required_libs_names)
 
 ### Set result variables ######################################################
-set(_odbc_required_vars ODBC_LIBRARY)
-if(NOT WIN32)
-    list(APPEND _odbc_required_vars ODBC_INCLUDE_DIR)
-endif()
+set(_odbc_required_vars ODBC_LIBRARY ODBC_INCLUDE_DIR)
 
 include(FindPackageHandleStandardArgs)
 find_package_handle_standard_args(ODBC DEFAULT_MSG ${_odbc_required_vars})

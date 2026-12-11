@@ -18,10 +18,6 @@
 #ifndef ODBC_TEST_ODBC_TEST_SUITE
 #define ODBC_TEST_ODBC_TEST_SUITE
 
-#ifdef _WIN32
-#   include <windows.h>
-#endif
-
 #include <sql.h>
 #include <sqlext.h>
 

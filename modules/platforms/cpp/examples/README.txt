@@ -61,8 +61,7 @@ Before running examples ensure that:
  * $PATH or $LD_LIBRARY_PATH environment variables are set and pointing to a directory with libjvm library. In Linux
    this  library is usually located in $JAVA_HOME/jre/lib/amd64/server directory, while in Windows it is most probably
    in $JAVA_HOME/jre/bin/amd64/server;
- * For odbc-example additionally ODBC Driver Manager must be present and installed on your platform. This is concerns
-   Linux systems as Windows always have system ODBC Driver Manager present by default;
+ * For odbc-example additionally ODBC Driver Manager must be present and installed on your platform;
  * For odbc-example Ignite ODBC driver must be built and installed according to instructions for your platform.
 
 Importing CMake projects to Visual Studio (tm) (since 2015):

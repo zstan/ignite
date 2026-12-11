@@ -18,17 +18,6 @@
 #ifndef _IGNITE_ODBC_SYSTEM_ODBC_CONSTANTS
 #define _IGNITE_ODBC_SYSTEM_ODBC_CONSTANTS
 
-#ifdef _WIN32
-
-#define _WINSOCKAPI_
-#include <windows.h>
-
-#ifdef min
-#   undef min
-#endif // min
-
-#endif //_WIN32
-
 #define ODBCVER 0x0380
 
 #include <sqlext.h>

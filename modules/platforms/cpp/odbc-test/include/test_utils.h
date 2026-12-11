@@ -18,10 +18,6 @@
 #ifndef _IGNITE_ODBC_TEST_TEST_UTILS
 #define _IGNITE_ODBC_TEST_TEST_UTILS
 
-#ifdef _WIN32
-#   include <windows.h>
-#endif
-
 #include <sql.h>
 #include <sqlext.h>
 

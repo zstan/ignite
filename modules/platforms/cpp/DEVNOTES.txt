@@ -35,6 +35,7 @@ ODBC module requirements:
  * UnixODBC on Linux or Mac OS X
 
 ODBC module is disabled by default, you can enable it by setting CMake option -DWITH_ODBC=ON.
+ODBC module is not supported on Windows.
 OPENSSL_ROOT_DIR environment variable must be set to openssl installation directory on Windows, on other platforms
 it is required if you want to use non-system openssl.
 
@@ -48,7 +49,7 @@ To build the Apache Ignite C++ components the following steps and command line c
           [-DWITH_ODBC=ON] [-DWITH_TESTS=ON]
   * on Windows:
     cmake .. -DCMAKE_GENERATOR_PLATFORM=[Win32|x64] [-DCMAKE_INSTALL_PREFIX=<install_dir>] [-DWITH_THIN_CLIENT=ON]
-          [-DWITH_ODBC=ON] [-DWITH_TESTS=ON]
+          [-DWITH_TESTS=ON]
 
     CMake by default generate on Windows Visual Studio projects. You can find generated projects in CMake
     build directory (./cmake-build-[release|debug]) and open Ignite.C++.sln in Visual Studio.
@@ -90,21 +91,6 @@ WARNING!
  * For running ODBC tests, ODBC driver must be installed in driver manager. See odbc/README.txt for details.
  * On Mac OS X Homebrew doesn't create symlinks for OpenSSL, so they should be created or as alternative
    OPENSSL_HOME should be set before running ODBC or thin-client tests.
-
-
-Building ODBC Installers on Windows:
-------------------------------------
- * Install WiX Toolset if you do not have it yet.
- * Add WiX Toolset "bin" directory to your PATH environmental variable.
- * Navigate to the directory $IGNITE_HOME/platforms/cpp
- * mkdir cmake-build-release-[32|64]
- * cd ./cmake-build-release-[32|64]
- * Run CMake configuration:
-    cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_GENERATOR_PLATFORM=[Win32|x64] -
-       -DCMAKE_INSTALL_PREFIX=<install_dir> -DWITH_CORE=OFF -DWITH_ODBC=ON -DWITH_ODBC_MSI=ON
- * cmake --build . --target install --config Release
-
-ODBC msi installers will be located in <install_dir>/bin
 
 
 Importing CMake projects to Visual Studio (tm) (since 2015):

@@ -19,22 +19,9 @@
 
 #include <vector>
 
-#ifdef _MSC_VER
-#   pragma warning(push)
-#   pragma warning(disable : 4355)
-#endif //_MSC_VER
-
-#ifndef _WIN32_WINNT
-#define _WIN32_WINNT 0x0601
-#endif // _WIN32_WINNT
-
 #include <boost/asio.hpp>
 #include <boost/bind/bind.hpp>
 #include <boost/make_shared.hpp>
-
-#ifdef _MSC_VER
-#   pragma warning(pop)
-#endif //_MSC_VER
 
 #include <ignite/binary/binary.h>
 #include <ignite/impl/binary/binary_utils.h>

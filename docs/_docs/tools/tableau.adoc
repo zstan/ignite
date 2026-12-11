@@ -27,7 +27,7 @@ in the cluster.
 To connect to an Apache Ignite cluster from Tableau, you need to do the following:
 
 * Download and install Tableau Desktop. Refer to an official Tableau documentation located on http://www.tableau.com[the product's main website, window=_blank].
-* Install the Apache Ignite ODBC driver on a Windows or Unix-based operating system. The detailed instructions can be found on the link:SQL/ODBC/odbc-driver[driver's configuration page].
+* Install the Apache Ignite ODBC driver on a Linux operating system. The detailed instructions can be found on the link:SQL/ODBC/odbc-driver[driver's configuration page].
 * Finalize the driver configuration by link:SQL/ODBC/connection-string-dsn#configuring-dsn[setting up a DSN (Data Source Name)].
 Tableau will connect to the DSN configured at this step.
 * The ODBC driver communicates to the Ignite cluster over a so-called `ODBC processor`. Make sure that this component is

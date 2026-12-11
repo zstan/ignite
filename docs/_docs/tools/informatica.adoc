@@ -23,7 +23,7 @@ Informatica is a cloud data management and data integration tool. You can connec
 You need to install the 32-bit Ignite OBDC driver to connect an Ignite cluster with the Power Center Designer. Use the
 following links to build and install the driver:
 
-* link:SQL/ODBC/odbc-driver#installing-on-windows[Install the driver on Windows]
+* link:SQL/ODBC/odbc-driver#installing-odbc-driver[Install the driver]
 * link:SQL/ODBC/connection-string-dsn#configuring-dsn[Configure DSN]
 
 Then do the following:
