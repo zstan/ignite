@@ -127,11 +127,29 @@ Building ODBC driver on Linux:
  To register the driver in UnixODBC:
   * Make sure "Driver" parameter in odbc/install/ignite-odbc-install.ini points to the actual location of
     libignite-odbc.so (/usr/local/lib/libignite-odbc.so by default).
-  * sudo odbcinst -i -d -f $IGNITE_HOME/modules/platforms/cpp/odbc/install/ignite-odbc-install.ini
-  * odbcinst -q -d
-    The output should contain [Apache Ignite].
+   * sudo odbcinst -i -d -f $IGNITE_HOME/modules/platforms/cpp/odbc/install/ignite-odbc-install.ini
+   * odbcinst -q -d
+     The output should contain [Apache Ignite].
 
-  Connection string example: DRIVER={Apache Ignite};ADDRESS=localhost:10800;SCHEMA=PUBLIC
+   As an alternative to the system-wide registration (which requires sudo), UnixODBC also reads
+   per-user configuration files ~/.odbcinst.ini and ~/.odbc.ini; user files take precedence over
+   the system ones. This is convenient for testing the driver right from the build directory.
+
+   Example ~/.odbcinst.ini:
+    [Apache Ignite ODBC]
+    Description = Apache Ignite ODBC driver
+    Driver = $IGNITE_HOME/modules/platforms/cpp/cmake-build-release/odbc/libignite-odbc.so
+
+   Example ~/.odbc.ini (DSN pointing to a local Ignite node listening on the default ODBC port):
+    [IGNITETEST]
+    Description = Ignite ODBC test DSN
+    Driver = Apache Ignite ODBC
+    Address = 127.0.0.1:10800
+
+   The DSN can then be used with any ODBC tool, e.g.:
+    isql -v IGNITETEST
+
+   Connection string example: DRIVER={Apache Ignite};ADDRESS=localhost:10800;SCHEMA=PUBLIC
 
  To build and run ODBC tests:
   * cmake .. -DCMAKE_BUILD_TYPE=Debug -DWITH_ODBC=ON -DWITH_TESTS=ON
