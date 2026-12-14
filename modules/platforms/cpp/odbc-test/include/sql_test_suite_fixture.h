@@ -18,6 +18,10 @@
 #ifndef _IGNITE_ODBC_TEST_SQL_TEST_SUIT_FIXTURE
 #define _IGNITE_ODBC_TEST_SQL_TEST_SUIT_FIXTURE
 
+#ifdef _WIN32
+#   include <windows.h>
+#endif
+
 #include <sql.h>
 #include <sqlext.h>
 

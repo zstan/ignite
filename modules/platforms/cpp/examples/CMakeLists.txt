@@ -38,10 +38,7 @@ endif()
 
 add_subdirectory(compute-example)
 add_subdirectory(continuous-query-example)
-if (NOT WIN32)
-    # ODBC driver is not supported on Windows.
-    add_subdirectory(odbc-example)
-endif()
+add_subdirectory(odbc-example)
 add_subdirectory(put-get-example)
 add_subdirectory(query-example)
 add_subdirectory(thin-client-put-get-example)

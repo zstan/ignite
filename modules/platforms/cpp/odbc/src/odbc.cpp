@@ -23,6 +23,7 @@
 #include "ignite/odbc/log.h"
 #include "ignite/odbc/utility.h"
 #include "ignite/odbc/system/odbc_constants.h"
+#include "ignite/odbc/system/system_dsn.h"
 
 #include "ignite/odbc/config/connection_string_parser.h"
 #include "ignite/odbc/config/configuration.h"
@@ -32,6 +33,27 @@
 #include "ignite/odbc/statement.h"
 #include "ignite/odbc/dsn_config.h"
 #include "ignite/odbc.h"
+
+/**
+ * Handle window handle.
+ * @param windowHandle Window handle.
+ * @param config Configuration.
+ * @return @c true on success and @c false otherwise.
+ */
+bool HandleParentWindow(SQLHWND windowHandle, ignite::odbc::config::Configuration &config)
+{
+#ifdef _WIN32
+    if (windowHandle)
+    {
+        LOG_MSG("Parent window is passed. Creating configuration window.");
+        return DisplayConnectionWindow(windowHandle, config);
+    }
+#else
+    IGNITE_UNUSED(windowHandle);
+    IGNITE_UNUSED(config);
+#endif
+    return true;
+}
 
 namespace ignite
 {
@@ -254,7 +276,6 @@ namespace ignite
                                SQLSMALLINT* outConnectionStringLen,
                                SQLUSMALLINT driverCompletion)
     {
-        IGNITE_UNUSED(windowHandle);
         IGNITE_UNUSED(driverCompletion);
 
         using odbc::Connection;
@@ -272,7 +293,7 @@ namespace ignite
             return SQL_INVALID_HANDLE;
 
         std::string connectStr = SqlStringToString(inConnectionString, inConnectionStringLen);
-        connection->Establish(connectStr);
+        connection->Establish(connectStr, windowHandle);
 
         DiagnosticRecordStorage& diag = connection->GetDiagnosticRecords();
         if (!diag.IsSuccessful())

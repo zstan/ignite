@@ -35,7 +35,6 @@ ODBC module requirements:
  * UnixODBC on Linux or Mac OS X
 
 ODBC module is disabled by default, you can enable it by setting CMake option -DWITH_ODBC=ON.
-ODBC module is not supported on Windows.
 OPENSSL_ROOT_DIR environment variable must be set to openssl installation directory on Windows, on other platforms
 it is required if you want to use non-system openssl.
 
@@ -49,7 +48,7 @@ To build the Apache Ignite C++ components the following steps and command line c
           [-DWITH_ODBC=ON] [-DWITH_TESTS=ON]
   * on Windows:
     cmake .. -DCMAKE_GENERATOR_PLATFORM=[Win32|x64] [-DCMAKE_INSTALL_PREFIX=<install_dir>] [-DWITH_THIN_CLIENT=ON]
-          [-DWITH_TESTS=ON]
+          [-DWITH_ODBC=ON] [-DWITH_TESTS=ON]
 
     CMake by default generate on Windows Visual Studio projects. You can find generated projects in CMake
     build directory (./cmake-build-[release|debug]) and open Ignite.C++.sln in Visual Studio.
@@ -96,7 +95,6 @@ WARNING!
 Building ODBC driver on Linux:
 ------------------------------
  The driver is located in $IGNITE_HOME/modules/platforms/cpp/odbc and is built as a part of Ignite C++ CMake project.
- It is not supported on Windows (CMake configuration fails), so use Linux host, WSL or a container.
 
  Requirements:
   * gcc or clang, CMake >= 3.6
@@ -163,6 +161,21 @@ Building ODBC driver on Linux:
   the test binary directly.
 
  Other useful CMake options: -DWARNINGS_AS_ERRORS=ON, -DWITH_SANITIZERS=ON (ASan and UBSan, gcc and clang only).
+
+
+Building ODBC Installers on Windows:
+------------------------------------
+ * Install WiX Toolset if you do not have it yet.
+ * Add WiX Toolset "bin" directory to your PATH environmental variable.
+ * Navigate to the directory $IGNITE_HOME/platforms/cpp
+ * mkdir cmake-build-release-[32|64]
+ * cd ./cmake-build-release-[32|64]
+ * Run CMake configuration:
+    cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_GENERATOR_PLATFORM=[Win32|x64] -
+       -DCMAKE_INSTALL_PREFIX=<install_dir> -DWITH_CORE=OFF -DWITH_ODBC=ON -DWITH_ODBC_MSI=ON
+ * cmake --build . --target install --config Release
+
+ODBC msi installers will be located in <install_dir>/bin
 
 
 Importing CMake projects to Visual Studio (tm) (since 2015):
