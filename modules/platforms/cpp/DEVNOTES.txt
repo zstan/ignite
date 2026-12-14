@@ -93,6 +93,60 @@ WARNING!
    OPENSSL_HOME should be set before running ODBC or thin-client tests.
 
 
+Building ODBC driver on Linux:
+------------------------------
+ The driver is located in $IGNITE_HOME/modules/platforms/cpp/odbc and is built as a part of Ignite C++ CMake project.
+ It is not supported on Windows (CMake configuration fails), so use Linux host, WSL or a container.
+
+ Requirements:
+  * gcc or clang, CMake >= 3.6
+  * UnixODBC with development headers (also provides odbcinst tool)
+  * OpenSSL, 1.0 or later, with development headers (required by the network module the driver is linked against)
+  * JDK is not required to build the driver alone, see -DWITH_CORE=OFF below
+
+  For example, on Debian/Ubuntu:
+   sudo apt-get install build-essential cmake unixodbc unixodbc-dev libssl-dev
+  On RHEL-like systems the packages are named unixODBC-devel and openssl-devel.
+
+ To build only the driver (common, binary, network and odbc modules) execute the following commands one by one:
+  * cd $IGNITE_HOME/modules/platforms/cpp
+  * mkdir cmake-build-release
+  * cd ./cmake-build-release
+  * cmake .. -DCMAKE_BUILD_TYPE=Release -DWITH_CORE=OFF -DWITH_ODBC=ON [-DCMAKE_INSTALL_PREFIX=<install_dir>]
+  * cmake --build . -- -j$(nproc)
+  * sudo cmake --build . --target install
+
+  -DWITH_CORE=OFF disables the JNI-based core module. Without this option JAVA_HOME must be set, as the core module
+  is enabled by default.
+
+  The driver is built as odbc/libignite-odbc.so in the build directory, along with libignite-common, libignite-binary
+  and libignite-network libraries it depends on. The install step copies them to <install_dir>/lib (/usr/local/lib
+  by default). This step is optional. If you use the driver right from the build directory, check its dependencies
+  with "ldd libignite-odbc.so" and add directories with missing libraries to LD_LIBRARY_PATH.
+
+ To register the driver in UnixODBC:
+  * Make sure "Driver" parameter in odbc/install/ignite-odbc-install.ini points to the actual location of
+    libignite-odbc.so (/usr/local/lib/libignite-odbc.so by default).
+  * sudo odbcinst -i -d -f $IGNITE_HOME/modules/platforms/cpp/odbc/install/ignite-odbc-install.ini
+  * odbcinst -q -d
+    The output should contain [Apache Ignite].
+
+  Connection string example: DRIVER={Apache Ignite};ADDRESS=localhost:10800;SCHEMA=PUBLIC
+
+ To build and run ODBC tests:
+  * cmake .. -DCMAKE_BUILD_TYPE=Debug -DWITH_ODBC=ON -DWITH_TESTS=ON
+  * cmake --build . -- -j$(nproc)
+  * ctest -V -R IgniteOdbcTest
+
+  -DWITH_TESTS=ON forces building of the core module, as tests start Ignite nodes using JNI. So JAVA_HOME and
+  IGNITE_HOME must be set, Java part of Ignite must be built, and boost must be installed (see "Testing" above).
+  The driver must be registered in the driver manager before running tests.
+  ctest sets IGNITE_NATIVE_TEST_ODBC_CONFIG_PATH to odbc-test/config automatically. Set it manually if you run
+  the test binary directly.
+
+ Other useful CMake options: -DWARNINGS_AS_ERRORS=ON, -DWITH_SANITIZERS=ON (ASan and UBSan, gcc and clang only).
+
+
 Importing CMake projects to Visual Studio (tm) (since 2015):
 ------------------------------------------------------------
  Use CMakeSettings.json.in files in root directory as a template real CMakeSettings.json.
